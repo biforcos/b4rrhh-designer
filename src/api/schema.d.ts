@@ -2902,6 +2902,19 @@ export interface components {
             lastName1: string;
             lastName2?: string | null;
             preferredName?: string | null;
+            /**
+             * Format: date
+             * @description Required (b4rrhh/backend#178). The person must be at least 16 on `hireDate` (Workers' Statute, art. 6), and the date can be neither in the future nor more than 100 years before: 400 `INVALID_PERSONAL_DATA` with `details.field`.
+             */
+            birthDate: string;
+            /** @description Required. A code of the SEX catalog (layer COM): MALE or FEMALE. 422 `INVALID_CATALOG_VALUE` otherwise. */
+            sexCode: string;
+            /** @description Country of birth, a COUNTRY code (layer INT). Optional, and the place goes whole: with ESP, `birthMunicipalityCode` and no `birthLocality`; with another country, `birthLocality` and no `birthMunicipalityCode`; without a country, neither. Anything else is 400 `INVALID_PERSONAL_DATA`. */
+            birthCountryCode?: string | null;
+            /** @description Only when born in ESP, and then required: a municipality of the geo master (the INE code, five digits). Its validity dates are not checked: the master starts in 2021. */
+            birthMunicipalityCode?: string | null;
+            /** @description Only when born outside ESP, and then required: the locality as written. */
+            birthLocality?: string | null;
             /** Format: date */
             hireDate: string;
             identifier: components["schemas"]["LifecycleIdentifierRequest"];
@@ -3096,6 +3109,19 @@ export interface components {
             workingTime: components["schemas"]["RehireEmployeeWorkingTimeRequest"];
             /** @description Optional. When it comes it must be the rehired employee's own: one of another employee is rejected with 409 `REHIRE_IDENTIFIER_OF_ANOTHER_EMPLOYEE`, and so is a different value of a type he already has. If he has none of that type it is kept. */
             identifier?: components["schemas"]["LifecycleIdentifierRequest"];
+            /**
+             * Format: date
+             * @description Optional (b4rrhh/backend#178): the personal data are already in the employee file and a rehire does not ask for them again. When any of the five comes they are a correction, they go whole (`birthDate` and `sexCode` required) and the rules of the hire apply. An employee from before backend#178, who has none, brings them here. Nobody comes back under 16 on `rehireDate`.
+             */
+            birthDate?: string | null;
+            /** @description Optional, as `birthDate`. A code of the SEX catalog (layer COM): MALE or FEMALE. 422 `INVALID_CATALOG_VALUE` otherwise. */
+            sexCode?: string | null;
+            /** @description Country of birth, a COUNTRY code (layer INT). Optional, and the place goes whole: with ESP, `birthMunicipalityCode` and no `birthLocality`; with another country, `birthLocality` and no `birthMunicipalityCode`; without a country, neither. Anything else is 400 `INVALID_PERSONAL_DATA`. */
+            birthCountryCode?: string | null;
+            /** @description Only when born in ESP, and then required: a municipality of the geo master (the INE code, five digits). Its validity dates are not checked: the master starts in 2021. */
+            birthMunicipalityCode?: string | null;
+            /** @description Only when born outside ESP, and then required: the locality as written. */
+            birthLocality?: string | null;
         };
         /** @description The document that identifies the person (b4rrhh/backend#141). A hire keeps it as the primary identifier and refuses it if another employee of the rule system already has it, compared without case or spaces. `NATIONAL_ID` issued by `ESP` is checked as a DNI or a NIE, letter included. */
         LifecycleIdentifierRequest: {
@@ -3266,12 +3292,38 @@ export interface components {
             lastName1: string;
             lastName2?: string | null;
             preferredName?: string | null;
+            /**
+             * Format: date
+             * @description Optional (b4rrhh/backend#178). The personal data go whole or not at all: when any of the five comes, `birthDate` and `sexCode` are required and the rules of the hire apply. The 16 years are checked by the hire, not here.
+             */
+            birthDate?: string | null;
+            /** @description Optional, as `birthDate`. A code of the SEX catalog (layer COM): MALE or FEMALE. 422 `INVALID_CATALOG_VALUE` otherwise. */
+            sexCode?: string | null;
+            /** @description Country of birth, a COUNTRY code (layer INT). Optional, and the place goes whole: with ESP, `birthMunicipalityCode` and no `birthLocality`; with another country, `birthLocality` and no `birthMunicipalityCode`; without a country, neither. Anything else is 400 `INVALID_PERSONAL_DATA`. */
+            birthCountryCode?: string | null;
+            /** @description Only when born in ESP, and then required: a municipality of the geo master (the INE code, five digits). Its validity dates are not checked: the master starts in 2021. */
+            birthMunicipalityCode?: string | null;
+            /** @description Only when born outside ESP, and then required: the locality as written. */
+            birthLocality?: string | null;
         };
         UpdateEmployeeRequest: {
             firstName: string;
             lastName1: string;
             lastName2?: string | null;
             preferredName?: string | null;
+            /**
+             * Format: date
+             * @description Optional (b4rrhh/backend#178). The personal data go whole or not at all: when none of the five comes, the ones the employee has are kept; when any comes, `birthDate` and `sexCode` are required, the rules of the hire apply, and the person must have been at least 16 on the first hire.
+             */
+            birthDate?: string | null;
+            /** @description Optional, as `birthDate`. A code of the SEX catalog (layer COM): MALE or FEMALE. 422 `INVALID_CATALOG_VALUE` otherwise. */
+            sexCode?: string | null;
+            /** @description Country of birth, a COUNTRY code (layer INT). Optional, and the place goes whole: with ESP, `birthMunicipalityCode` and no `birthLocality`; with another country, `birthLocality` and no `birthMunicipalityCode`; without a country, neither. Anything else is 400 `INVALID_PERSONAL_DATA`. */
+            birthCountryCode?: string | null;
+            /** @description Only when born in ESP, and then required: a municipality of the geo master (the INE code, five digits). Its validity dates are not checked: the master starts in 2021. */
+            birthMunicipalityCode?: string | null;
+            /** @description Only when born outside ESP, and then required: the locality as written. */
+            birthLocality?: string | null;
         };
         EmployeeResponse: {
             ruleSystemCode: string;
@@ -3304,6 +3356,18 @@ export interface components {
             plannedHireDate?: string | null;
             /** @description Link to the photo, relative and served by the API: /api/employees/ESP/INTERNAL/EMP000025/photo?v=<uuid>. Null without a photo. The v changes with every new photo (backend#177). */
             photoUrl?: string | null;
+            /**
+             * Format: date
+             * @description Date of birth (b4rrhh/backend#178). Null for employees from before it. The age is never served: it is derived where needed.
+             */
+            birthDate?: string | null;
+            /** @description A code of the SEX catalog. Null for employees from before b4rrhh/backend#178. */
+            sexCode?: string | null;
+            birthCountryCode?: string | null;
+            /** @description Only when born in ESP. */
+            birthMunicipalityCode?: string | null;
+            /** @description Only when born outside ESP. */
+            birthLocality?: string | null;
             /** @description Computed display name based on the rule system's configured format. */
             displayName: string;
         };
@@ -5703,7 +5767,7 @@ export interface operations {
                     "application/json": components["schemas"]["HireEmployeeResponse"];
                 };
             };
-            /** @description Invalid request payload. A document that is not well written for its type is `INVALID_IDENTIFIER`, with `details.field` = `identifier` and the reason in words in `message`, the same the identifier-owner query gives (b4rrhh/backend#171): «El DNI 12345678A no es válido: la letra debería ser Z.» */
+            /** @description Invalid request payload. A document that is not well written for its type is `INVALID_IDENTIFIER`, with `details.field` = `identifier` and the reason in words in `message`, the same the identifier-owner query gives (b4rrhh/backend#171): «El DNI 12345678A no es válido: la letra debería ser Z.» A personal datum that is missing or cannot be (b4rrhh/backend#178) is `INVALID_PERSONAL_DATA`, with `details.field` and the message meant to reach the screen whole: «Con nacimiento el 02/04/2010 tendría 15 años el día del alta (01/04/2026): no se puede contratar a menores de 16 años (Estatuto de los Trabajadores, art. 6).» */
             400: {
                 headers: {
                     [name: string]: unknown;
