@@ -10086,6 +10086,12 @@ components:
           type: string
           nullable: true
           description: Only when born in ESP.
+        birthMunicipalityName:
+          type: string
+          nullable: true
+          description: >-
+            The name of `birthMunicipalityCode` in the geo master, read and never stored, as the one of
+            an address (b4rrhh/frontend#145).
         birthLocality:
           type: string
           nullable: true

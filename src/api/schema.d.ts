@@ -3366,6 +3366,8 @@ export interface components {
             birthCountryCode?: string | null;
             /** @description Only when born in ESP. */
             birthMunicipalityCode?: string | null;
+            /** @description The name of `birthMunicipalityCode` in the geo master, read and never stored, as the one of an address (b4rrhh/frontend#145). */
+            birthMunicipalityName?: string | null;
             /** @description Only when born outside ESP. */
             birthLocality?: string | null;
             /** @description Computed display name based on the rule system's configured format. */
